@@ -87,8 +87,16 @@ class MainActivity : FragmentActivity() {
                 viewModel.checkFirestoreLowStock(applicationContext, triggerPush = false)
             }
 
-            MyApplicationTheme(darkTheme = darkTheme) {
-                HealthCareApp(viewModel)
+            val currentDensity = androidx.compose.ui.platform.LocalDensity.current
+            val customDensity = androidx.compose.ui.unit.Density(
+                density = currentDensity.density * 0.85f,
+                fontScale = currentDensity.fontScale * 0.85f
+            )
+
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides customDensity) {
+                MyApplicationTheme(darkTheme = darkTheme) {
+                    HealthCareApp(viewModel)
+                }
             }
         }
     }
