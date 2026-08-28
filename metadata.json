@@ -1,0 +1,6 @@
+{
+  "name": "Health Care",
+  "description": "HEALTH CARE - 28 No. Mujibar Rahaman Road, Achipur, Budge Budge, Kolkata - 700138 Medical Wholesale & Retail Pharmacy ERP",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

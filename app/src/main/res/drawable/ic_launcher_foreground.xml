@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Center Medical Cross with Rounded Edges inside 66dp Safe Area -->
+    <path
+        android:pathData="M48,27 L60,27 C62.2,27 64,28.8 64,31 L64,44 L77,44 C79.2,44 81,45.8 81,48 L81,60 C81,62.2 79.2,64 77,64 L64,64 L64,77 C64,79.2 62.2,81 60,81 L48,81 C45.8,81 44,79.2 44,77 L44,64 L31,64 C28.8,64 27,62.2 27,60 L27,48 C27,45.8 28.8,44 31,44 L44,44 L44,31 C44,28.8 45.8,27 48,27 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="27"
+                android:startY="27"
+                android:endX="81"
+                android:endY="81">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#E0F2FE" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Pulse ECG line in center of cross -->
+    <path
+        android:pathData="M36,54 L44,54 L48,46 L53,62 L57,48 L60,57 L63,54 L72,54"
+        android:strokeColor="#0284C7"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Caduceus / Pharmacy Drop Accent -->
+    <path
+        android:pathData="M54,30 C56,30 58,32 58,34 C58,37 54,40 54,40 C54,40 50,37 50,34 C50,32 52,30 54,30 Z"
+        android:fillColor="#10B981" />
+
+</vector>

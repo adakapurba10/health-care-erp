@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="cache" path="." />
+    <cache-path name="invoices" path="invoices/" />
+    <cache-path name="credit_notes" path="credit_notes/" />
+    <files-path name="files" path="." />
+    <files-path name="invoices_files" path="invoices/" />
+    <external-files-path name="external_files" path="." />
+    <external-files-path name="external_invoices" path="Invoices/" />
+    <external-path name="external" path="." />
+</paths>
