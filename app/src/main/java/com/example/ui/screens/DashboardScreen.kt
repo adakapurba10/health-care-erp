@@ -33,6 +33,10 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.example.data.auth.AuthManager
+import com.example.ui.components.EnterpriseBrandHeader
+import com.example.ui.components.EnterpriseKpiCard
+import com.example.ui.components.EnterpriseErpQuickActionBar
+import com.example.ui.theme.*
 
 @Composable
 fun DashboardScreen(
@@ -81,6 +85,7 @@ fun DashboardScreen(
     var showAdvanceOrderBookHub by remember { mutableStateOf(false) }
     var showIndianBankQrQuickDialog by remember { mutableStateOf(false) }
     var showAdminPanelDialog by remember { mutableStateOf(false) }
+    var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
     var previewInvoiceModel by remember { mutableStateOf<com.example.util.InvoicePrintModel?>(null) }
     val context = LocalContext.current
 
@@ -134,39 +139,16 @@ fun DashboardScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text(
-                        text = "Dashboard",
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    if (activeSession != null) {
-                        Text(
-                            text = "${activeSession!!.role.badge} ${activeSession!!.displayName} (${activeSession!!.loginMethod})",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else if (currentUser != null) {
-                        Text(
-                            text = "👤 ${currentUser!!.displayName ?: currentUser!!.email ?: "Logged In"}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        Text(
-                            text = "⚡ Offline Store Mode",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            EnterpriseBrandHeader(
+                title = "M/S HEALTH CARE",
+                subtitle = "Pharmaceutical Distribution & Medical Wholesale ERP",
+                routeInfo = "Achipur • Budge Budge • 24 Pgs (S) • WB",
+                actions = {
                     IconButton(onClick = { viewModel.toggleDarkMode(!isDark) }) {
                         Icon(
                             imageVector = if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
-                            contentDescription = "Toggle Theme"
+                            contentDescription = "Toggle Theme",
+                            tint = Color.White
                         )
                     }
                     if (onNavigateToLogin != null) {
@@ -179,16 +161,99 @@ fun DashboardScreen(
                             Icon(
                                 imageVector = if (currentUser != null || activeSession != null) Icons.Default.Logout else Icons.Default.Login,
                                 contentDescription = if (currentUser != null || activeSession != null) "Sign Out" else "Sign In",
-                                tint = if (currentUser != null || activeSession != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                tint = Color.White
                             )
                         }
                     }
-                    TextButton(onClick = { exportLauncher.launch("HealthcareBackup.json") }) {
-                        Text("Export")
+                    FilledTonalButton(
+                        onClick = { showPrivacyPolicyDialog = true },
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color.White.copy(alpha = 0.2f), contentColor = Color.White),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text("Policy", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    TextButton(onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) }) {
-                        Text("Import")
+                    FilledTonalButton(
+                        onClick = { exportLauncher.launch("HealthcareBackup.json") },
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color.White.copy(alpha = 0.2f), contentColor = Color.White),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text("Backup", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
+                }
+            )
+        }
+
+        item {
+            // Enterprise ERP Quick Action Command Center
+            EnterpriseErpQuickActionBar(
+                onNewSale = { showCreateInvoiceDialog = true },
+                onNewPurchase = { showSmartPurchaseEntry = true },
+                onOrderBook = { showAdvanceOrderBookHub = true },
+                onSaleReturn = { showSaleReturnDialog = true },
+                onPurchaseReturn = { showPurchaseReturnDialog = true },
+                onBatchScanner = { showBatchQrScanner = true },
+                onPartyAccounts = { showPartyAccountHub = true },
+                onSupplierCrm = { showSupplierCrmHub = true },
+                onGstReports = { showGstReportHub = true },
+                onCloudSync = { showBackgroundSyncDialog = true }
+            )
+        }
+
+        item {
+            // Primary Financial & Operations Metrics (Enterprise 2x2 Grid)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    EnterpriseKpiCard(
+                        title = "TODAY'S SALE",
+                        value = "₹${String.format(Locale.US, "%.2f", totalSales ?: 0.0)}",
+                        subtitle = "Wholesale & Counter Billing",
+                        badgeText = "LIVE",
+                        icon = Icons.Default.TrendingUp,
+                        accentColor = BrandPrimary,
+                        modifier = Modifier.weight(1f),
+                        onClick = { showCreateInvoiceDialog = true }
+                    )
+
+                    EnterpriseKpiCard(
+                        title = "TOTAL OUTSTANDING",
+                        value = "₹${String.format(Locale.US, "%.2f", totalOutstanding ?: 0.0)}",
+                        subtitle = "Party Credit Receivables",
+                        badgeText = "DUE",
+                        icon = Icons.Default.AccountBalanceWallet,
+                        accentColor = Color(0xFFD97706),
+                        modifier = Modifier.weight(1f),
+                        onClick = { showPartyAccountHub = true }
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    EnterpriseKpiCard(
+                        title = "WAREHOUSE STOCK",
+                        value = "₹${String.format(Locale.US, "%.2f", stockValue ?: 0.0)}",
+                        subtitle = "Total Inventory Valuation",
+                        badgeText = "FEFO",
+                        icon = Icons.Default.Inventory2,
+                        accentColor = Color(0xFF0284C7),
+                        modifier = Modifier.weight(1f),
+                        onClick = { showDedicatedBarcodePurchaseScanner = true }
+                    )
+
+                    EnterpriseKpiCard(
+                        title = "EXPIRY & LOW STOCK",
+                        value = "${cloudLowStockMedicines.size.coerceAtLeast(lowStockMedicines.size)} Alert Items",
+                        subtitle = "Risk Mitigation & Alerts",
+                        badgeText = if ((expiryScanReport?.expiredCount ?: 0) > 0) "CRITICAL" else "MONITOR",
+                        icon = Icons.Default.WarningAmber,
+                        accentColor = StatusError,
+                        modifier = Modifier.weight(1f),
+                        onClick = { showExpiryHubDialog = true }
+                    )
                 }
             }
         }
@@ -1565,6 +1630,12 @@ fun DashboardScreen(
                 showCreateInvoiceDialog = false
                 previewInvoiceModel = model
             }
+        )
+    }
+
+    if (showPrivacyPolicyDialog) {
+        PrivacyPolicyDialog(
+            onDismiss = { showPrivacyPolicyDialog = false }
         )
     }
 

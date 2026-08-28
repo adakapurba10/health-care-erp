@@ -41,7 +41,7 @@ data class AuthSession(
 
 object AuthManager {
     private const val TAG = "AuthManager"
-    const val WEB_CLIENT_ID = "876407532094-0jfhve5avhi41vbr8bj0c720vp3jpuhm.apps.googleusercontent.com"
+    const val WEB_CLIENT_ID = "634867475788-qd510l8unm8iegheh5f5bk52os71bfgt.apps.googleusercontent.com"
     private const val PREFS_NAME = "healthcare_auth_prefs"
     private const val KEY_LAST_USER_ID = "last_user_id"
     private const val KEY_LAST_USER_NAME = "last_user_name"

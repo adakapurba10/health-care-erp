@@ -26,6 +26,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.db.Invoice
 import com.example.data.db.SaleInvoiceItem
 import com.example.ui.MainViewModel
+import com.example.ui.components.EnterpriseBrandHeader
+import com.example.ui.components.EnterpriseKpiCard
+import com.example.ui.theme.*
 import com.example.util.InvoicePrintModel
 import com.example.util.PdfGenerator
 import kotlinx.serialization.json.Json
@@ -119,64 +122,45 @@ fun BillingScreen(viewModel: MainViewModel) {
         ) {
             // Screen Header Banner
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "GST Sale Bills",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Black
-                        )
-                        Text(
-                            text = "M/S HEALTH CARE Wholesale Invoicing & Dispatch",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                EnterpriseBrandHeader(
+                    title = "WHOLESALE BILLING & DISPATCH",
+                    subtitle = "M/S HEALTH CARE GST Invoicing & Credit Hub",
+                    routeInfo = "Achipur • Budge Budge • 24 Pgs (S)",
+                    actions = {
                         Button(
                             onClick = { showSaleReturnDialog = true },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E3A8A)),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(Icons.Default.SwapHorizontalCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.SwapHorizontalCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Sale Cr/Dr Note", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("Cr Note", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
 
                         Button(
                             onClick = { showGstReportHub = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B5E20)),
-                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D)),
+                            shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(Icons.Default.AccountBalance, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.AccountBalance, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("GST Returns", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("GST Returns", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
 
                         FilledTonalButton(
                             onClick = { showPurchaseReturnDialog = true },
-                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color.White.copy(alpha = 0.25f), contentColor = Color.White),
+                            shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(Icons.Default.AssignmentReturn, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.AssignmentReturn, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Purchase Note", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-                        }
-
-                        FilledTonalIconButton(onClick = { showCreateInvoiceDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "New Bill")
+                            Text("Purchase Note", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     }
-                }
+                )
             }
 
             // Summary Metric Cards
@@ -185,53 +169,35 @@ fun BillingScreen(viewModel: MainViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                    ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Total Billing", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text(
-                                text = "₹${String.format(Locale.US, "%.2f", totalSalesAmount)}",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text("${invoices.size} Invoices", fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
-                        }
-                    }
+                    EnterpriseKpiCard(
+                        title = "TOTAL BILLING",
+                        value = "₹${String.format(Locale.US, "%.2f", totalSalesAmount)}",
+                        subtitle = "${invoices.size} Bills Generated",
+                        badgeText = "GST",
+                        icon = Icons.Default.ReceiptLong,
+                        accentColor = BrandPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
-                    ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Signed & Recd", fontSize = 11.sp, color = Color(0xFF1B5E20))
-                            Text(
-                                text = "$totalSignedDeliveries Bills",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF2E7D32)
-                            )
-                            Text("Confirmed", fontSize = 10.sp, color = Color(0xFF388E3C))
-                        }
-                    }
+                    EnterpriseKpiCard(
+                        title = "SIGNED DISPATCH",
+                        value = "$totalSignedDeliveries",
+                        subtitle = "Proof of Delivery",
+                        badgeText = "POD",
+                        icon = Icons.Default.CheckCircle,
+                        accentColor = StatusSuccess,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                    ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Credit Due", fontSize = 11.sp, color = MaterialTheme.colorScheme.onErrorContainer)
-                            Text(
-                                text = "₹${String.format(Locale.US, "%.2f", totalDueSales)}",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                            Text("Outstanding", fontSize = 10.sp, color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f))
-                        }
-                    }
+                    EnterpriseKpiCard(
+                        title = "CREDIT DUE",
+                        value = "₹${String.format(Locale.US, "%.2f", totalDueSales)}",
+                        subtitle = "Chemist Dues",
+                        badgeText = "OUTSTANDING",
+                        icon = Icons.Default.WarningAmber,
+                        accentColor = StatusError,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - M/S HEALTH CARE</title>
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --surface: #F8FAFC;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--surface);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #ffffff;
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 32px 24px;
+        }
+
+        .meta-box {
+            background: #F0FDFA;
+            border-left: 4px solid var(--primary);
+            padding: 14px 16px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: #134E4A;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: var(--primary-dark);
+            margin-top: 28px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        p, ul {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        strong {
+            color: var(--text-main);
+        }
+
+        .contact-card {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .contact-card p {
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #94A3B8;
+            border-top: 1px solid var(--border);
+            background: #FAFAFA;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Privacy Policy</h1>
+        <p>M/S HEALTH CARE Enterprise Medical Wholesale ERP</p>
+    </header>
+
+    <div class="content">
+        <div class="meta-box">
+            <strong>Application:</strong> M/S HEALTH CARE (Package: <code>com.mshealthcare.pharmacy.distribution</code>)<br>
+            <strong>Effective Date:</strong> August 28, 2026<br>
+            <strong>Compliance:</strong> Google Play Developer Policies & India Information Technology Act, 2000
+        </div>
+
+        <h2>1. Introduction</h2>
+        <p>
+            Welcome to <strong>M/S HEALTH CARE</strong> ("we", "our", or "us"). We operate as a registered pharmaceutical wholesale distributor located at <strong>28 No. Mujibar Rahaman Road, Achipur, Budge Budge, Kolkata - 700138, West Bengal, India</strong>. 
+        </p>
+        <p>
+            This Privacy Policy explains how our mobile ERP application collects, stores, processes, and protects your information when you use our services for pharmaceutical stock distribution, retail chemist order management, and GST tax invoice generation.
+        </p>
+
+        <h2>2. Data Collection & Usage</h2>
+        <p>Our app processes data strictly required for wholesale pharmaceutical operations:</p>
+        <ul>
+            <li><strong>Account & Authentication:</strong> User email addresses and Google authentication tokens via Google Identity Services for authorized administrative access.</li>
+            <li><strong>Chemist / Retailer Data:</strong> Store names, Drug License numbers (D.L.), GSTIN numbers, contact phone numbers, delivery addresses, and ledger balances.</li>
+            <li><strong>Inventory & Transaction Data:</strong> Medicine stock records, batch numbers, manufacture & expiry dates, MRPs, wholesale rates, purchase orders, sales invoices, and return receipts.</li>
+        </ul>
+
+        <h2>3. Device Permissions & Purpose</h2>
+        <p>The application may request access to certain device features solely to facilitate core functionality:</p>
+        <ul>
+            <li><strong>Camera (<code>android.permission.CAMERA</code>):</strong> Used exclusively for optical barcode and QR code scanning on medicine packaging, as well as capturing physical purchase order slips. Images are processed locally or uploaded directly to your secure cloud bucket.</li>
+            <li><strong>Microphone / Audio (<code>android.permission.RECORD_AUDIO</code>):</strong> Used only when voice-guided search or voice dictation for invoice item entry is explicitly initiated by the user. Audio is not recorded or stored permanently.</li>
+            <li><strong>Notifications (<code>android.permission.POST_NOTIFICATIONS</code>):</strong> Used to deliver critical notifications regarding near-expiry medicines, low stock alerts, and automated cloud sync statuses.</li>
+        </ul>
+
+        <h2>4. Cloud Services & Security</h2>
+        <p>
+            Our application integrates with <strong>Google Firebase (Project ID: <code>healthcare-7ac7c</code>)</strong> for real-time cloud data synchronization and backup. 
+        </p>
+        <ul>
+            <li>All network communication is encrypted in transit using industry-standard TLS/SSL protocols.</li>
+            <li>We do not sell, rent, trade, or monetize your business or financial records to any third-party marketing companies.</li>
+        </ul>
+
+        <h2>5. User Rights & Data Deletion</h2>
+        <p>
+            Authorized account holders retain full ownership of their operational data. You can export complete business data in standard JSON format at any time directly through the application's Backup Manager. 
+        </p>
+        <p>
+            If you wish to request full account and data deletion from our Firebase cloud server, please send an email request to our official support address below.
+        </p>
+
+        <h2>6. Developer & Support Contact</h2>
+        <div class="contact-card">
+            <p><strong>Business Name:</strong> M/S HEALTH CARE</p>
+            <p><strong>Proprietor / Developer:</strong> Apurba Adak</p>
+            <p><strong>Official Address:</strong> 28 No. Mujibar Rahaman Road, Achipur, Budge Budge, Kolkata - 700138, West Bengal, India</p>
+            <p><strong>Contact Support Email:</strong> <a href="mailto:adakapurba10@gmail.com">adakapurba10@gmail.com</a></p>
+            <p><strong>Telephone:</strong> +91 6289643928</p>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 M/S HEALTH CARE. All rights reserved. Built for Google Play Store compliance.
+    </footer>
+</div>
+
+</body>
+</html>

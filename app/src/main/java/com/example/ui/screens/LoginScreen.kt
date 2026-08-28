@@ -188,7 +188,7 @@ fun LoginScreen(
 
                 // Shop Title & Verified Pharmacy Subtitle
                 Text(
-                    text = "HEALTH CARE",
+                    text = "M/S HEALTH CARE",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 1.sp,
@@ -196,7 +196,7 @@ fun LoginScreen(
                 )
 
                 Text(
-                    text = "WHOLESALE MEDICINE DISTRIBUTOR & PHARMACY",
+                    text = "MEDICAL WHOLESALE MANAGEMENT SYSTEM",
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.6.sp,

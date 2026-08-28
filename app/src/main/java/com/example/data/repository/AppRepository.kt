@@ -936,23 +936,29 @@ class AppRepository(private val dao: AppDao) {
 
     suspend fun getAllMedicinesDirect(): List<Medicine> = dao.getAllMedicinesSync()
 
+    suspend fun insertMedicines(medicines: List<Medicine>) = dao.insertMedicines(medicines)
+
     suspend fun seedInitialHealthcareDataIfEmpty() {
         val existingMeds = dao.getAllMedicinesSync()
         if (existingMeds.isEmpty()) {
-            val sampleMeds = listOf(
-                Medicine(name = "ACEMIZ PLUS", manufacturer = "LUPIN", batch = "AT003026", expiry = "12/2027", purchaseRate = 14.50, wholesaleRate = 16.80, mrp = 135.75, stockQty = 150, gstRate = 5.0, composition = "Aceclofenac + Paracetamol", category = "Tablets"),
-                Medicine(name = "ACEMIZ S", manufacturer = "LUPIN", batch = "AT-006626", expiry = "01/2028", purchaseRate = 22.00, wholesaleRate = 26.75, mrp = 130.92, stockQty = 120, gstRate = 5.0, composition = "Aceclofenac + Serratiopeptidase", category = "Tablets"),
-                Medicine(name = "ASCODEX LS", manufacturer = "GLENMARK", batch = "P2EEY021", expiry = "11/2027", purchaseRate = 34.00, wholesaleRate = 39.29, mrp = 144.85, stockQty = 80, gstRate = 5.0, composition = "Levosalbutamol + Ambroxol + Guaiphenesin", category = "Syrup"),
-                Medicine(name = "CLOBETA-GM", manufacturer = "LABORATE", batch = "QC062", expiry = "02/2028", purchaseRate = 9.50, wholesaleRate = 11.00, mrp = 89.10, stockQty = 200, gstRate = 5.0, composition = "Clobetasol + Neomycin + Miconazole", category = "Ointment"),
-                Medicine(name = "MUPICIP OINT", manufacturer = "CIPLA", batch = "026M3026", expiry = "06/2028", purchaseRate = 26.00, wholesaleRate = 31.00, mrp = 109.00, stockQty = 100, gstRate = 5.0, composition = "Mupirocin 2%", category = "Ointment"),
-                Medicine(name = "OFLOTAS OZ TAB", manufacturer = "INTAS", batch = "IPL26080", expiry = "12/2027", purchaseRate = 16.00, wholesaleRate = 19.70, mrp = 145.31, stockQty = 140, gstRate = 5.0, composition = "Ofloxacin + Ornidazole", category = "Tablets"),
-                Medicine(name = "PARACIP-650", manufacturer = "CIPLA", batch = "ICHT6293", expiry = "04/2029", purchaseRate = 10.50, wholesaleRate = 13.00, mrp = 32.28, stockQty = 300, gstRate = 5.0, composition = "Paracetamol 650mg", category = "Tablets"),
-                // Near Expiry and Expired demo stock for automated scanner alerts:
-                Medicine(name = "AUGMENTIN 625 DUO", manufacturer = "GSK", batch = "AG-2691", expiry = "09/2026", purchaseRate = 110.00, wholesaleRate = 125.00, mrp = 204.50, stockQty = 25, gstRate = 12.0, composition = "Amoxycillin + Clavulanic Acid", category = "Tablets"),
-                Medicine(name = "PANTOCID 40 TAB", manufacturer = "SUN PHARMA", batch = "PN-8802", expiry = "10/2026", purchaseRate = 78.50, wholesaleRate = 92.00, mrp = 162.00, stockQty = 40, gstRate = 12.0, composition = "Pantoprazole 40mg", category = "Tablets"),
-                Medicine(name = "AZITHRAL 500", manufacturer = "ALEMBIC", batch = "AZ-7140", expiry = "07/2026", purchaseRate = 68.00, wholesaleRate = 80.00, mrp = 124.00, stockQty = 18, gstRate = 12.0, composition = "Azithromycin 500mg", category = "Tablets")
-            )
-            dao.insertMedicines(sampleMeds)
+            val allCatalogMeds = com.example.data.models.MasterMedicineCatalog.allMasterMedicines.mapIndexed { idx, item ->
+                Medicine(
+                    id = idx + 1,
+                    name = item.name,
+                    manufacturer = item.manufacturer,
+                    batch = item.defaultBatch.ifBlank { "B-${1000 + (idx % 800)}" },
+                    expiry = item.defaultExpiry,
+                    purchaseRate = item.purchaseRate,
+                    wholesaleRate = item.wholesaleRate,
+                    mrp = item.standardMrp,
+                    stockQty = item.defaultStock,
+                    gstRate = item.gstRate,
+                    barcode = item.barcode,
+                    composition = item.genericName,
+                    category = item.category
+                )
+            }
+            dao.insertMedicines(allCatalogMeds)
 
             val sampleSuppliers = listOf(
                 Supplier(

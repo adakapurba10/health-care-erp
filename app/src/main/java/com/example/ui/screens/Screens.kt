@@ -8,6 +8,8 @@ object LoginScreen
 @Serializable
 object DashboardScreen
 
+@Serializable
+object OrderBookRoute
 
 @Serializable
 object InventoryScreen

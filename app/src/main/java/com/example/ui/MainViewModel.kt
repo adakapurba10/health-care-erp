@@ -423,6 +423,41 @@ class MainViewModel(private val repository: AppRepository) : ViewModel() {
         }
     }
 
+    fun seedAllMasterMedicinesIntoStock(onDone: (Int) -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val existing = repository.getAllMedicinesDirect()
+                val existingNames = existing.map { it.name.trim().uppercase() }.toSet()
+                
+                val newMedicines = com.example.data.models.MasterMedicineCatalog.allMasterMedicines.filter {
+                    !existingNames.contains(it.name.trim().uppercase())
+                }.mapIndexed { _, item ->
+                    Medicine(
+                        name = item.name,
+                        manufacturer = item.manufacturer,
+                        batch = item.defaultBatch.ifBlank { "B-${(1000..9999).random()}" },
+                        expiry = item.defaultExpiry,
+                        purchaseRate = item.purchaseRate,
+                        wholesaleRate = item.wholesaleRate,
+                        mrp = item.standardMrp,
+                        stockQty = item.defaultStock,
+                        gstRate = item.gstRate,
+                        barcode = item.barcode,
+                        composition = item.genericName,
+                        category = item.category
+                    )
+                }
+                if (newMedicines.isNotEmpty()) {
+                    repository.insertMedicines(newMedicines)
+                }
+                onDone(newMedicines.size)
+            } catch (e: Exception) {
+                Log.e("MasterCatalogSync", "Error syncing master medicines: ${e.message}")
+                onDone(0)
+            }
+        }
+    }
+
     private val _scannedBarcodeProduct = MutableStateFlow<ParsedBarcodeProduct?>(null)
     val scannedBarcodeProduct: StateFlow<ParsedBarcodeProduct?> = _scannedBarcodeProduct
 
@@ -495,7 +530,39 @@ class MainViewModel(private val repository: AppRepository) : ViewModel() {
                     return@launch
                 }
 
-                // 2. Fetch from AI Pharmaceutical Master
+                // 2. Check Master Pharmaceutical Catalog (Instant offline match)
+                val masterMatch = com.example.data.models.MasterMedicineCatalog.searchMasterMedicines(cleanQuery).firstOrNull()
+                if (masterMatch != null) {
+                    val inwardData = DirectPurchaseInwardData(
+                        medicineName = masterMatch.name,
+                        genericComposition = masterMatch.genericName,
+                        manufacturer = masterMatch.manufacturer,
+                        barcode = masterMatch.barcode.ifBlank { cleanQuery },
+                        category = masterMatch.category,
+                        hsnCode = "3004",
+                        packaging = masterMatch.packaging,
+                        supplierName = "${masterMatch.manufacturer} Eastern Depot",
+                        supplierBillNo = "PUR-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(java.util.Date()),
+                        batchNumber = masterMatch.defaultBatch.ifBlank { "BT-" + (System.currentTimeMillis() % 100000) },
+                        expiryDate = masterMatch.defaultExpiry.ifBlank { "12/2028" },
+                        purchaseQuantity = 10,
+                        freeQuantity = 0,
+                        purchaseRate = masterMatch.purchaseRate,
+                        discountPercent = 0.0,
+                        gstRate = masterMatch.gstRate,
+                        mrp = masterMatch.standardMrp,
+                        wholesaleRate = masterMatch.wholesaleRate,
+                        paymentMode = "CREDIT",
+                        isDatabaseMatched = true,
+                        currentStockBeforeInward = 0,
+                        databaseMedicineId = 0
+                    )
+                    _activeScannedInwardProduct.value = inwardData
+                    onResult(inwardData)
+                    return@launch
+                }
+
+                // 3. Fallback: Fetch from AI Pharmaceutical Master
                 val jsonResult = repository.lookupProductByBarcodeOrCode(cleanQuery)
                 val cleanJson = jsonResult.removePrefix("```json").removeSuffix("```").trim()
                 val parsed = Json { ignoreUnknownKeys = true }.decodeFromString<ParsedBarcodeProduct>(cleanJson)

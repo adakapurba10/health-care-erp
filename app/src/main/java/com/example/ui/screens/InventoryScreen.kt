@@ -30,6 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.db.Medicine
 import com.example.data.models.*
 import com.example.ui.MainViewModel
+import com.example.ui.components.EnterpriseBrandHeader
+import com.example.ui.components.EnterpriseKpiCard
+import com.example.ui.theme.*
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
@@ -58,6 +61,19 @@ fun InventoryScreen(viewModel: MainViewModel) {
     val cloudLowStockMedicines by viewModel.cloudLowStockMedicines.collectAsStateWithLifecycle()
     val lowStockThreshold by viewModel.lowStockThreshold.collectAsStateWithLifecycle()
     val expiryScanReport by viewModel.expiryScanReport.collectAsStateWithLifecycle()
+    
+    var medicineSearchQuery by remember { mutableStateOf("") }
+    var isSyncingMasterCatalog by remember { mutableStateOf(false) }
+
+    val filteredMedicines = remember(medicines, medicineSearchQuery) {
+        if (medicineSearchQuery.isBlank()) medicines
+        else medicines.filter {
+            it.name.contains(medicineSearchQuery, ignoreCase = true) ||
+            it.manufacturer.contains(medicineSearchQuery, ignoreCase = true) ||
+            it.composition.contains(medicineSearchQuery, ignoreCase = true) ||
+            it.batch.contains(medicineSearchQuery, ignoreCase = true)
+        }
+    }
     
     val context = LocalContext.current
     val speechRecognizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -107,9 +123,80 @@ fun InventoryScreen(viewModel: MainViewModel) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
-                Text("Medicine Inventory", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(8.dp))
+                EnterpriseBrandHeader(
+                    title = "WAREHOUSE INVENTORY (FEFO)",
+                    subtitle = "M/S HEALTH CARE Medicine Stock & Batch Control",
+                    routeInfo = "Achipur • Budge Budge • 24 Pgs (S)",
+                    actions = {
+                        Button(
+                            onClick = { showSmartPurchaseEntry = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4F46E5)),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("AI Purchase", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
 
+                        Button(
+                            onClick = { showDedicatedBarcodePurchaseScanner = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D)),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Barcode Inward", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+                )
+            }
+
+            // Summary Metric Cards
+            item {
+                val totalStockUnits = medicines.sumOf { it.stockQty }
+                val totalValuation = medicines.sumOf { (it.stockQty * it.purchaseRate) }
+                val lowCount = cloudLowStockMedicines.size.coerceAtLeast(medicines.count { it.stockQty <= lowStockThreshold })
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    EnterpriseKpiCard(
+                        title = "TOTAL ITEMS",
+                        value = "${medicines.size} Meds",
+                        subtitle = "$totalStockUnits Units in Stock",
+                        badgeText = "FEFO",
+                        icon = Icons.Default.Inventory2,
+                        accentColor = BrandPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    EnterpriseKpiCard(
+                        title = "STOCK VALUE",
+                        value = "₹${String.format(java.util.Locale.US, "%.2f", totalValuation)}",
+                        subtitle = "Purchase Valuation",
+                        badgeText = "VALUATION",
+                        icon = Icons.Default.AccountBalanceWallet,
+                        accentColor = Color(0xFF0284C7),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    EnterpriseKpiCard(
+                        title = "LOW STOCK",
+                        value = "$lowCount Items",
+                        subtitle = "Reorder Needed",
+                        badgeText = if (lowCount > 0) "ALERT" else "OK",
+                        icon = Icons.Default.WarningAmber,
+                        accentColor = if (lowCount > 0) StatusError else StatusSuccess,
+                        modifier = Modifier.weight(1f),
+                        onClick = { showFirestoreLowStockHub = true }
+                    )
+                }
+            }
+
+            item {
                 // Smart AI Purchase Entry Hero Card & Action
                 Card(
                     modifier = Modifier
@@ -466,10 +553,85 @@ fun InventoryScreen(viewModel: MainViewModel) {
                     }
                 }
 
+                // Master Pharmaceutical Database Sync Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3B82F6).copy(alpha = 0.4f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(Icons.Default.MedicalServices, contentDescription = null, tint = Color(0xFF2563EB), modifier = Modifier.size(26.dp))
+                            Column {
+                                Text(
+                                    text = "📚 Inbuilt Pharma Master (120+ PDF & India Catalog)",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.5.sp,
+                                    color = Color(0xFF1E40AF)
+                                )
+                                Text(
+                                    text = "Ready-made MRP, Wholesale rate, Batch, Expiry & GST for fast billing without typing",
+                                    fontSize = 10.5.sp,
+                                    color = Color(0xFF1E40AF).copy(alpha = 0.8f)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Button(
+                            onClick = {
+                                isSyncingMasterCatalog = true
+                                viewModel.seedAllMasterMedicinesIntoStock { count ->
+                                    isSyncingMasterCatalog = false
+                                    Toast.makeText(context, "Added $count new master medicines to live inventory! ✅", Toast.LENGTH_LONG).show()
+                                }
+                            },
+                            enabled = !isSyncingMasterCatalog,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Default.DownloadDone, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(if (isSyncingMasterCatalog) "Syncing..." else "Inbuild All", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
+
+                // Live Search Field
+                OutlinedTextField(
+                    value = medicineSearchQuery,
+                    onValueChange = { medicineSearchQuery = it },
+                    placeholder = { Text("Search medicine name, salt, manufacturer, batch...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    trailingIcon = {
+                        if (medicineSearchQuery.isNotBlank()) {
+                            IconButton(onClick = { medicineSearchQuery = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Clear")
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
             }
 
-            items(medicines) { medicine ->
+            items(filteredMedicines) { medicine ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -503,9 +665,14 @@ fun InventoryScreen(viewModel: MainViewModel) {
                 }
             }
 
-            if (medicines.isEmpty()) {
+            if (filteredMedicines.isEmpty()) {
                 item {
-                    Text("No medicines found. Tap '+' or 'Scan Bill' to add stock.", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (medicineSearchQuery.isBlank()) "No medicines found. Tap '+' or 'Inbuild All' to load stock."
+                        else "No medicines matching '$medicineSearchQuery'. Tap 'Inbuild All' or '+' to add.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
             }
         }
@@ -519,6 +686,13 @@ fun InventoryScreen(viewModel: MainViewModel) {
         var mrp by remember { mutableStateOf("") }
         var qty by remember { mutableStateOf("") }
         var rate by remember { mutableStateOf("") }
+        var composition by remember { mutableStateOf("") }
+
+        val masterSuggestions = remember(name) {
+            if (name.length >= 2) {
+                com.example.data.models.MasterMedicineCatalog.searchMasterMedicines(name).take(4)
+            } else emptyList()
+        }
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -536,6 +710,32 @@ fun InventoryScreen(viewModel: MainViewModel) {
                     }
 
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Product Name") }, modifier = Modifier.fillMaxWidth())
+
+                    // Master Catalog Auto-Suggestions
+                    if (masterSuggestions.isNotEmpty()) {
+                        Text("⚡ Suggested from Master Database:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2563EB))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            masterSuggestions.take(2).forEach { suggestion ->
+                                SuggestionChip(
+                                    onClick = {
+                                        name = suggestion.name
+                                        manufacturer = suggestion.manufacturer
+                                        batch = suggestion.defaultBatch.ifBlank { "BAT" + (100..999).random() }
+                                        expiry = suggestion.defaultExpiry
+                                        mrp = suggestion.standardMrp.toString()
+                                        rate = suggestion.wholesaleRate.toString()
+                                        composition = suggestion.genericName
+                                        if (qty.isBlank()) qty = "50"
+                                    },
+                                    label = { Text(suggestion.name, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                                )
+                            }
+                        }
+                    }
+
                     OutlinedTextField(value = manufacturer, onValueChange = { manufacturer = it }, label = { Text("Manufacturer") }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(value = batch, onValueChange = { batch = it }, label = { Text("Batch No") }, modifier = Modifier.weight(1f))

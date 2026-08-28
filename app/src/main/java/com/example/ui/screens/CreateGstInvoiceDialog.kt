@@ -1180,83 +1180,169 @@ fun CreateGstInvoiceDialog(
         }
     }
 
-    // Product Picker Dialog from Stock
+    // Product Picker Dialog from Stock & Master Catalog
     if (showProductPicker) {
         var searchQuery by remember { mutableStateOf("") }
         val filtered = inventoryMedicines.filter {
-            it.name.contains(searchQuery, ignoreCase = true) || it.batch.contains(searchQuery, ignoreCase = true)
+            it.name.contains(searchQuery, ignoreCase = true) || it.batch.contains(searchQuery, ignoreCase = true) || it.composition.contains(searchQuery, ignoreCase = true)
+        }
+        val masterFiltered = remember(searchQuery) {
+            if (searchQuery.length >= 2) {
+                com.example.data.models.MasterMedicineCatalog.searchMasterMedicines(searchQuery).filter { master ->
+                    inventoryMedicines.none { it.name.equals(master.name, ignoreCase = true) }
+                }.take(10)
+            } else emptyList()
         }
 
         AlertDialog(
             onDismissRequest = { showProductPicker = false },
-            title = { Text("Pick Medicine from Stock") },
+            title = { Text("Pick Medicine from Stock / Master") },
             text = {
                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search medicine name or batch...") },
+                        placeholder = { Text("Search medicine name, salt, batch...") },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    LazyColumn(modifier = Modifier.height(300.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(filtered) { med ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        val qty = 10
-                                        val safeCost = if (med.purchaseRate > 0) med.purchaseRate else (med.mrp * 0.70)
-                                        val baseRate = if (med.wholesaleRate > 0) med.wholesaleRate else safeCost * 1.15
-                                        val rate = Math.round(maxOf(baseRate, safeCost * 1.05) * 100.0) / 100.0
-                                        val taxable = Math.round((rate * qty) * 100.0) / 100.0
-                                        val gst = med.gstRate
-                                        val cgst = gst / 2.0
-                                        val sgst = gst / 2.0
-                                        val totalTax = taxable * (gst / 100.0)
-                                        val amount = Math.round((taxable + totalTax) * 100.0) / 100.0
-
-                                        items.add(
-                                            SaleInvoiceItem(
-                                                sr = items.size + 1,
-                                                description = med.name,
-                                                hsn = "3004",
-                                                mfg = med.manufacturer.take(6),
-                                                qty = qty,
-                                                unit = "10'S",
-                                                batch = med.batch.ifBlank { "BAT01" },
-                                                expDt = med.expiry.ifBlank { "12/28" },
-                                                mrp = med.mrp,
-                                                rate = rate,
-                                                discountPercent = 0.0,
-                                                taxable = taxable,
-                                                cgstPercent = cgst,
-                                                sgstPercent = sgst,
-                                                amount = amount
-                                            )
-                                        )
-                                        showProductPicker = false
-                                    },
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                            ) {
-                                Row(
+                    LazyColumn(modifier = Modifier.height(320.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (filtered.isNotEmpty()) {
+                            item {
+                                Text("In-Stock Medicines (${filtered.size})", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            items(filtered) { med ->
+                                Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .clickable {
+                                            val qty = 10
+                                            val safeCost = if (med.purchaseRate > 0) med.purchaseRate else (med.mrp * 0.70)
+                                            val baseRate = if (med.wholesaleRate > 0) med.wholesaleRate else safeCost * 1.15
+                                            val rate = Math.round(maxOf(baseRate, safeCost * 1.05) * 100.0) / 100.0
+                                            val taxable = Math.round((rate * qty) * 100.0) / 100.0
+                                            val gst = med.gstRate
+                                            val cgst = gst / 2.0
+                                            val sgst = gst / 2.0
+                                            val totalTax = taxable * (gst / 100.0)
+                                            val amount = Math.round((taxable + totalTax) * 100.0) / 100.0
+
+                                            items.add(
+                                                SaleInvoiceItem(
+                                                    sr = items.size + 1,
+                                                    description = med.name,
+                                                    hsn = "3004",
+                                                    mfg = med.manufacturer.take(6),
+                                                    qty = qty,
+                                                    unit = if (med.category.isNotBlank()) med.category else "10'S",
+                                                    batch = med.batch.ifBlank { "BAT01" },
+                                                    expDt = med.expiry.ifBlank { "12/28" },
+                                                    mrp = med.mrp,
+                                                    rate = rate,
+                                                    discountPercent = 0.0,
+                                                    taxable = taxable,
+                                                    cgstPercent = cgst,
+                                                    sgstPercent = sgst,
+                                                    amount = amount
+                                                )
+                                            )
+                                            showProductPicker = false
+                                        },
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(med.name, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text("${med.manufacturer} | Batch: ${med.batch} | Exp: ${med.expiry}", fontSize = 10.sp)
-                                        Text("Cost: ₹${med.purchaseRate} | Safe Wholesale: ₹${if (med.wholesaleRate > 0) med.wholesaleRate else med.purchaseRate * 1.15}", fontSize = 9.5.sp, color = Color(0xFF15803D), fontWeight = FontWeight.SemiBold)
-                                    }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text("₹${med.wholesaleRate}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
-                                        Text("Stock: ${med.stockQty}", fontSize = 10.sp)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(med.name, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text("${med.manufacturer} | Batch: ${med.batch} | Exp: ${med.expiry}", fontSize = 10.sp)
+                                            Text("Cost: ₹${med.purchaseRate} | Safe Wholesale: ₹${if (med.wholesaleRate > 0) med.wholesaleRate else med.purchaseRate * 1.15}", fontSize = 9.5.sp, color = Color(0xFF15803D), fontWeight = FontWeight.SemiBold)
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("₹${med.wholesaleRate}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+                                            Text("Stock: ${med.stockQty}", fontSize = 10.sp)
+                                        }
                                     }
                                 }
+                            }
+                        }
+
+                        if (masterFiltered.isNotEmpty()) {
+                            item {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("⚡ Master Pharma Database Matches (Auto-Add)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2563EB))
+                            }
+                            items(masterFiltered) { master ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val qty = 10
+                                            val rate = master.wholesaleRate
+                                            val taxable = Math.round((rate * qty) * 100.0) / 100.0
+                                            val cgst = master.gstRate / 2.0
+                                            val sgst = master.gstRate / 2.0
+                                            val totalTax = taxable * (master.gstRate / 100.0)
+                                            val amount = Math.round((taxable + totalTax) * 100.0) / 100.0
+
+                                            items.add(
+                                                SaleInvoiceItem(
+                                                    sr = items.size + 1,
+                                                    description = master.name,
+                                                    hsn = "3004",
+                                                    mfg = master.manufacturer.take(6),
+                                                    qty = qty,
+                                                    unit = master.packaging,
+                                                    batch = master.defaultBatch.ifBlank { "BAT" + (100..999).random() },
+                                                    expDt = master.defaultExpiry,
+                                                    mrp = master.standardMrp,
+                                                    rate = rate,
+                                                    discountPercent = 0.0,
+                                                    taxable = taxable,
+                                                    cgstPercent = cgst,
+                                                    sgstPercent = sgst,
+                                                    amount = amount
+                                                )
+                                            )
+                                            showProductPicker = false
+                                        },
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF93C5FD))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(master.name, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1E40AF))
+                                                Surface(shape = RoundedCornerShape(4.dp), color = Color(0xFFDBEAFE)) {
+                                                    Text("Master DB", fontSize = 8.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1D4ED8), modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp))
+                                                }
+                                            }
+                                            Text("${master.manufacturer} | ${master.genericName}", fontSize = 10.sp, color = Color(0xFF1E40AF).copy(alpha = 0.8f))
+                                            Text("MRP: ₹${master.standardMrp} | GST: ${master.gstRate}%", fontSize = 9.5.sp, color = Color(0xFF15803D), fontWeight = FontWeight.SemiBold)
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("₹${master.wholesaleRate}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1D4ED8))
+                                            Text("Pack: ${master.packaging}", fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (filtered.isEmpty() && masterFiltered.isEmpty()) {
+                            item {
+                                Text("No medicine found matching '$searchQuery'.", fontSize = 12.sp, modifier = Modifier.padding(8.dp))
                             }
                         }
                     }

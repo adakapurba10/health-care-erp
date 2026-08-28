@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Health Care"
+rootProject.name = "HealthCareERP"
 
 include(":app")
